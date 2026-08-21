@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Database dumps / temp files
+*.sqlite
+*.sqlite3
+*.db
+tmp/
