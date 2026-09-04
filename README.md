@@ -7,7 +7,7 @@
 [![PostgreSQL](https://img.shields.io/badge/postgresql-15%2B-336791.svg)](https://www.postgresql.org/)
 [![Google Gemini](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-4285F4.svg)](https://deepmind.google/technologies/gemini/)
 
-An intelligent, full-stack personal finance and expense tracking suite built on the **PERN** stack (PostgreSQL, Express.js, React 19, Node.js) and powered by **Google Gemini 2.5 Flash** for smart financial analysis, anomaly detection, and automated budget advisory.
+An intelligent, full-stack personal finance and expense tracking suite built on the **PERN** stack (PostgreSQL, Express.js, React 19, Node.js) and powered by **Google Gemini 3.6 Flash** for smart financial analysis, anomaly detection, and automated budget advisory.
 
 ---
 
@@ -48,13 +48,15 @@ ai-expense-tracker/
 ```
 
 ### Backend
+
 - **Runtime**: Node.js (ES Modules)
 - **Framework**: Express.js
 - **Database**: PostgreSQL (via `pg` connection pooling)
-- **AI Integration**: `@google/genai` (Gemini 2.5 Flash)
+- **AI Integration**: `@google/genai` (Gemini 3.6 Flash)
 - **Security**: `jsonwebtoken`, `bcryptjs`, `cors`, `dotenv`
 
 ### Frontend
+
 - **Framework**: React 19 + Vite
 - **Styling**: TailwindCSS v4
 - **Icons**: Lucide React
@@ -68,6 +70,7 @@ ai-expense-tracker/
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js (>= 20.0.0)
 - PostgreSQL database instance (local or Neon/Supabase)
 - Google Gemini API Key
@@ -75,27 +78,38 @@ ai-expense-tracker/
 ### Backend Setup
 
 1. Navigate to the backend folder:
+
    ```bash
    cd backend
    ```
+
 2. Install dependencies:
+
    ```bash
    npm install
    ```
+
 3. Configure environment variables:
+
    ```bash
    cp .env.example .env
    # Edit .env with your PostgreSQL credentials and GEMINI_API_KEY
    ```
+
 4. Run database migrations:
+
    ```bash
    npm run migrate
    ```
+
 5. (Optional) Seed default categories and sample transactions:
+
    ```bash
    npm run seed
    ```
+
 6. Start development server:
+
    ```bash
    npm run dev
    ```
@@ -103,18 +117,25 @@ ai-expense-tracker/
 ### Frontend Setup
 
 1. Navigate to the frontend folder:
+
    ```bash
    cd frontend
    ```
+
 2. Install dependencies:
+
    ```bash
    npm install
    ```
+
 3. Configure environment variables:
+
    ```bash
    cp .env.example .env
    ```
+
 4. Start Vite development server:
+
    ```bash
    npm run dev
    ```
