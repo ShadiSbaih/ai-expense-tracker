@@ -1,5 +1,5 @@
 import pool from '../db.js';
-import { analyzeTransactionList } from "../utils/gemini.js"
+import { analyzeTransactionList } from '../utils/gemini.js';
 
 export const getTransactions = async (req, res) => {
   const { startDate, endDate, categoryId, type, search, limit = 50, offset = 0 } = req.query;

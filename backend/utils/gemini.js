@@ -7,36 +7,45 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MODEL_NAME = process.env.MODEL_NAME || MODEL_NAME;
 
 if (!process.env.GEMINI_API_KEY) {
-    console.error('⚠️  WARNING: GEMINI_API_KEY is not set. AI features will not work.');
+  console.error('⚠️  WARNING: GEMINI_API_KEY is not set. AI features will not work.');
 }
 
 const stripMarkdown = (text) => {
-    let cleaned = text.trim();
-    if (cleaned.startsWith('```json')) {
-        cleaned = cleaned.replace(/```json\n?/g, '').replace(/```\n?$/g, '');
-    } else if (cleaned.startsWith('```')) {
-        cleaned = cleaned.replace(/```\n?/g, '');
-    }
-    return cleaned.trim();
+  let cleaned = text.trim();
+  if (cleaned.startsWith('```json')) {
+    cleaned = cleaned.replace(/```json\n?/g, '').replace(/```\n?$/g, '');
+  } else if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/```\n?/g, '');
+  }
+  return cleaned.trim();
 };
 
 export const generateMonthlyInsight = async ({
-    totalIncome,
-    totalExpenses,
-    savingsRate,
-    expenseBreakdown,
-    previousMonths,
-    currency = 'USD',
+  totalIncome,
+  totalExpenses,
+  savingsRate,
+  expenseBreakdown,
+  previousMonths,
+  currency = 'USD',
 }) => {
-    const breakdownText = expenseBreakdown.length > 0
-        ? expenseBreakdown.map(c => `- ${c.category}: ${currency} ${c.amount.toFixed(2)}`).join('\n')
-        : '- No expenses recorded yet';
+  const breakdownText =
+    expenseBreakdown.length > 0
+      ? expenseBreakdown
+          .map((c) => `- ${c.category}: ${currency} ${c.amount.toFixed(2)}`)
+          .join('\n')
+      : '- No expenses recorded yet';
 
-    const trendText = previousMonths.length > 0
-        ? previousMonths.map(m => `- ${m.month}: Income ${currency} ${m.income.toFixed(2)}, Expenses ${currency} ${m.expense.toFixed(2)}`).join('\n')
-        : '- No previous month data available';
+  const trendText =
+    previousMonths.length > 0
+      ? previousMonths
+          .map(
+            (m) =>
+              `- ${m.month}: Income ${currency} ${m.income.toFixed(2)}, Expenses ${currency} ${m.expense.toFixed(2)}`
+          )
+          .join('\n')
+      : '- No previous month data available';
 
-    const prompt = `Analyze this user's monthly financial data and generate actionable insights.
+  const prompt = `Analyze this user's monthly financial data and generate actionable insights.
 
 Currency: ${currency}
 Total Income (this month): ${currency} ${totalIncome.toFixed(2)}
@@ -67,31 +76,31 @@ Constraints:
 - Provide 3 recommendations.
 - Reference actual numbers from the data. Tone: friendly but honest.`;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: prompt,
-        });
-        const cleaned = stripMarkdown(response.text);
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error('Gemini API error (monthly insight):', error);
-        throw new Error('Failed to generate monthly insight. Please try again.');
-    }
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+    });
+    const cleaned = stripMarkdown(response.text);
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error('Gemini API error (monthly insight):', error);
+    throw new Error('Failed to generate monthly insight. Please try again.');
+  }
 };
 
 export const generateBudgetAlert = async ({
-    categoryName,
-    budgetAmount,
-    spentAmount,
-    daysIntoPeriod,
-    totalPeriodDays,
-    currency = 'USD',
+  categoryName,
+  budgetAmount,
+  spentAmount,
+  daysIntoPeriod,
+  totalPeriodDays,
+  currency = 'USD',
 }) => {
-    const percentUsed = ((spentAmount / budgetAmount) * 100).toFixed(1);
-    const daysLeft = totalPeriodDays - daysIntoPeriod;
+  const percentUsed = ((spentAmount / budgetAmount) * 100).toFixed(1);
+  const daysLeft = totalPeriodDays - daysIntoPeriod;
 
-    const prompt = `A user is tracking a budget. Generate a helpful alert.
+  const prompt = `A user is tracking a budget. Generate a helpful alert.
 
 Category: ${categoryName}
 Budget: ${currency} ${budgetAmount.toFixed(2)}
@@ -111,25 +120,31 @@ Severity guide:
 - warning: 70-100% spent
 - critical: over 100% spent`;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: prompt,
-        });
-        const cleaned = stripMarkdown(response.text);
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error('Gemini API error (budget alert):', error);
-        throw new Error('Failed to generate budget alert.');
-    }
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+    });
+    const cleaned = stripMarkdown(response.text);
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error('Gemini API error (budget alert):', error);
+    throw new Error('Failed to generate budget alert.');
+  }
 };
 
 export const generateSavingsTips = async ({ topCategories, monthlyIncome, currency = 'USD' }) => {
-    const categoryText = topCategories.length > 0
-        ? topCategories.map(c => `- ${c.category}: ${currency} ${c.amount.toFixed(2)} across ${c.transactionCount} transactions`).join('\n')
-        : '- No spending data available';
+  const categoryText =
+    topCategories.length > 0
+      ? topCategories
+          .map(
+            (c) =>
+              `- ${c.category}: ${currency} ${c.amount.toFixed(2)} across ${c.transactionCount} transactions`
+          )
+          .join('\n')
+      : '- No spending data available';
 
-    const prompt = `Generate personalized savings tips for a user.
+  const prompt = `Generate personalized savings tips for a user.
 
 Monthly Income (last 30 days): ${currency} ${monthlyIncome.toFixed(2)}
 Top spending categories (last 30 days):
@@ -150,43 +165,43 @@ Return ONLY valid JSON (no markdown):
 
 Provide exactly 4 tips. Each tip should reference an actual category from the data and include a realistic monthly savings estimate.`;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: prompt,
-        });
-        const cleaned = stripMarkdown(response.text);
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error('Gemini API error (savings tips):', error);
-        throw new Error('Failed to generate savings tips.');
-    }
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+    });
+    const cleaned = stripMarkdown(response.text);
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error('Gemini API error (savings tips):', error);
+    throw new Error('Failed to generate savings tips.');
+  }
 };
 
 export const analyzeTransactionList = async ({ transactions, currency = 'USD' }) => {
-    const formatDate = (d) => {
-        if (!d) return '';
-        if (d instanceof Date) {
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-        return String(d).split('T')[0];
-    };
+  const formatDate = (d) => {
+    if (!d) return '';
+    if (d instanceof Date) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    return String(d).split('T')[0];
+  };
 
-    const lines = transactions
-        .slice(0, 50)
-        .map((t) => {
-            const date = formatDate(t.transaction_date);
-            const amt = parseFloat(t.amount).toFixed(2);
-            const cat = t.category_name || 'uncategorized';
-            const desc = t.description ? ` | ${t.description}` : '';
-            return `- ${date}: ${t.type} ${currency} ${amt} | ${cat}${desc}`;
-        })
-        .join('\n');
+  const lines = transactions
+    .slice(0, 50)
+    .map((t) => {
+      const date = formatDate(t.transaction_date);
+      const amt = parseFloat(t.amount).toFixed(2);
+      const cat = t.category_name || 'uncategorized';
+      const desc = t.description ? ` | ${t.description}` : '';
+      return `- ${date}: ${t.type} ${currency} ${amt} | ${cat}${desc}`;
+    })
+    .join('\n');
 
-    const prompt = `Analyze these ${transactions.length} transactions and provide a concise, helpful spending insight Focus on the user's spending habits and patterns. Provide suggestions on how to improve their financial situation. Identify any trends or patterns in the user's spending habits and provide suggestions on how to improve their financial situation. Identify any trends or patterns in the user's spending habits and provide suggestions on how to improve their financial situation.
+  const prompt = `Analyze these ${transactions.length} transactions and provide a concise, helpful spending insight Focus on the user's spending habits and patterns. Provide suggestions on how to improve their financial situation. Identify any trends or patterns in the user's spending habits and provide suggestions on how to improve their financial situation. Identify any trends or patterns in the user's spending habits and provide suggestions on how to improve their financial situation.
 
 Transactions:
 ${lines}
@@ -197,27 +212,29 @@ Return ONLY valid JSON (no markdown):
   "highlight": "Single short phrase capturing the key takeaway (e.g., 'Heavy on dining', 'Stable income', 'Dining out often')"
 }`;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: prompt,
-        });
-        const cleaned = stripMarkdown(response.text);
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error('Gemini API error (analyze transactions):', error);
-        throw new Error('Failed to analyze transactions.');
-    }
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+    });
+    const cleaned = stripMarkdown(response.text);
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error('Gemini API error (analyze transactions):', error);
+    throw new Error('Failed to analyze transactions.');
+  }
 };
 export const analyzeBudgetList = async ({ budgets, currency = 'USD' }) => {
-    const lines = budgets.map((b) => {
-        const spent = parseFloat(b.spent);
-        const total = parseFloat(b.amount);
-        const pct = total > 0 ? ((spent / total) * 100).toFixed(1) : '0';
-        return `Budget ID ${b.id} | Category: ${b.category_name} | Limit: ${currency} ${total.toFixed(2)} | Spent: ${currency} ${spent.toFixed(2)} (${pct}%) | Period: ${b.period}`;
-    }).join('\n');
+  const lines = budgets
+    .map((b) => {
+      const spent = parseFloat(b.spent);
+      const total = parseFloat(b.amount);
+      const pct = total > 0 ? ((spent / total) * 100).toFixed(1) : '0';
+      return `Budget ID ${b.id} | Category: ${b.category_name} | Limit: ${currency} ${total.toFixed(2)} | Spent: ${currency} ${spent.toFixed(2)} (${pct}%) | Period: ${b.period}`;
+    })
+    .join('\n');
 
-    const prompt = `You're a personal finance assistant. Analyze each budget below and provide a one-sentence assessment.
+  const prompt = `You're a personal finance assistant. Analyze each budget below and provide a one-sentence assessment.
 
 Today: ${new Date().toISOString().split('T')[0]}
 
@@ -235,18 +252,19 @@ Return ONLY valid JSON (no markdown):
   ]
 }`;
 
-    try {
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: prompt,
-        });
-        const cleaned = stripMarkdown(response.text);
-        return JSON.parse(cleaned);
-    } catch (error) {
-        console.error('Gemini API error (analyze budgets):', error);
-        throw new Error('Failed to analyze budgets.');
-    }
-};export default {
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+    });
+    const cleaned = stripMarkdown(response.text);
+    return JSON.parse(cleaned);
+  } catch (error) {
+    console.error('Gemini API error (analyze budgets):', error);
+    throw new Error('Failed to analyze budgets.');
+  }
+};
+export default {
   generateMonthlyInsight,
   generateBudgetAlert,
   generateSavingsTips,
