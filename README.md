@@ -125,6 +125,8 @@ ai-expense-tracker/
 
 This project strictly follows the **Git Flow** workflow:
 
+![Git Flow Architecture & Branching Topology](./docs/git-flow-topology.png)
+
 - `main`: Production-ready release branch. Every commit is tagged (`v1.0.0`).
 - `development`: Primary integration branch where completed features are merged.
 - `feature/*`: Granular topic branches merged into `development` via `--no-ff`.
